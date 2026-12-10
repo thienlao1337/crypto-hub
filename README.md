@@ -9,6 +9,8 @@ The user interface is in Russian; code, comments and documentation are in Englis
 > historical data. Auto-trading is off by default and runs in paper-trading mode until
 > live trading is enabled by a separate confirmation.
 
+> **How this was built:** developed with Claude Code as a coding agent; the architecture, the review of every change and the tests are my responsibility.
+
 ## Status
 
 Work in progress.
