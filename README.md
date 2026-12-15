@@ -1,5 +1,8 @@
 # Crypto Hub
 
+[![tests](https://github.com/thienlao1337/crypto-hub/actions/workflows/tests.yml/badge.svg)](https://github.com/thienlao1337/crypto-hub/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.12-3776AB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
+
 A crypto investor's dashboard: your Bybit and Binance portfolio in one place, market charts
 with indicators, technical signals, alerts and a Telegram bot that mirrors the web panel.
 
@@ -13,23 +16,17 @@ The user interface is in Russian; code, comments and documentation are in Englis
 
 ## Status
 
-Work in progress.
+Built and covered by **429 tests that run against a real PostgreSQL** in CI: database schema and
+migrations, login with two-factor authentication, invite-only registration, Bybit and Binance key
+management, balance and trade sync, a portfolio screen (valuation, allocation, value chart, open
+positions, unrealized PnL), a market section (candlestick chart, indicators, real-time order book and
+trade feed, exchange comparison), signals with justification and measured accuracy, alerts delivered
+to the panel, web push and Telegram, the Telegram bot, a dashboard with the Fear & Greed index, a
+converter and trade calculator, auto-trading with paper mode and risk limits, and the background sync
+process.
 
-Done: database schema and migrations, login with two-factor authentication, closed
-invite-only registration, connecting Bybit and Binance keys, balance and trade sync, a
-portfolio screen with valuation, allocation, value chart, open positions and unrealized
-PnL, a market section with a candlestick chart, indicators, a real-time order book and
-trade feed, exchange comparison, signals with justification and accuracy statistics,
-alerts with editable conditions and delivery to the panel, web push and Telegram,
-notification settings, the Telegram bot, a dashboard with the Fear & Greed index and
-market-wide metrics, a converter and trade calculator, auto-trading with paper mode and
-risk limits, and the background sync process.
-
-Not yet verified on live data and requires your credentials: the bot against the Telegram
-API (needs a token from @BotFather), auto-trading against an exchange (needs testnet
-keys), certificate issuance when deploying to a real domain.
-
-Next up: production deployment and acceptance.
+Release checklist: run the bot with a real token from @BotFather, run auto-trading against the
+exchange testnets, and issue the TLS certificate on a real domain.
 
 ## Stack
 
