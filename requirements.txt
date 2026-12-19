@@ -26,7 +26,7 @@ qrcode[pil]==8.2
 # ccxt provides a unified interface to Bybit and Binance (REST + WebSocket) and
 # a sandbox mode for testnet. The version is pinned exactly: releases come out
 # almost daily.
-ccxt==4.5.77
+ccxt==4.5.95
 httpx==0.28.1
 
 # --- Web push ---
