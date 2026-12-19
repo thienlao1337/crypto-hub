@@ -141,9 +141,9 @@
     var macdChart = makeChart(macdHost, 130);
     var charts = [priceChart, rsiChart, macdChart];
 
-    // Шкалы цен у панелей разной ширины: у цены подписи вроде 84000.00,
-    // у RSI — 80.00. Без общей минимальной ширины области построения
-    // смещаются, и RSI под свечами показывает сдвинутое время.
+    // The panes have price scales of different widths: price labels look like 84000.00,
+    // RSI labels like 80.00. Without a shared minimum width the plot areas
+    // drift apart and the RSI under the candles shows shifted times.
     charts.forEach(function (chart) {
       chart.priceScale('right').applyOptions({ minimumWidth: 76 });
     });
@@ -176,8 +176,8 @@
       });
     }
 
-    // Время на всех панелях должно двигаться синхронно, иначе RSI под
-    // графиком показывает не тот участок, что цена над ним.
+    // Time must move in sync on all panes, otherwise the RSI below
+    // shows a different range than the price above it.
     var syncing = false;
     charts.forEach(function (source) {
       source.timeScale().subscribeVisibleLogicalRangeChange(function (range) {
@@ -280,15 +280,15 @@
       priceChart.timeScale().fitContent();
     }
 
-    // Ширину задаём сразу: ResizeObserver срабатывает уже после первой
-    // отрисовки, и без этого свечи занимали лишь часть полотна.
+    // Set the width right away: ResizeObserver fires only after the first
+    // paint, and without this the candles filled only part of the canvas.
     new ResizeObserver(resize).observe(priceHost);
     window.addEventListener('resize', resize);
 
     applyTheme();
     load().then(resize);
 
-    // --- Стакан и лента сделок ---
+    // --- Order book and trade tape ---
 
     var EXCHANGE = "{{ exchange_code }}";
     var SLUG = "{{ slug }}";
@@ -320,7 +320,7 @@
       var best = (data.asks[0] && data.asks[0][0]) || (data.bids[0] && data.bids[0][0]);
       var digits = priceDigits(best);
 
-      // Глубина рисуется полосой за строкой: объём виден сразу, без чтения цифр.
+      // Depth is drawn as a bar behind the row: volume is visible without reading numbers.
       var maxAmount = 0;
       data.asks.concat(data.bids).forEach(function (row) {
         if (row[1] > maxAmount) maxAmount = row[1];
@@ -336,15 +336,15 @@
         }).join('');
       }
 
-      // Продажи сверху вниз к спреду — привычный для терминалов порядок.
+      // Asks run top-down towards the spread, the usual order in trading terminals.
       asksBody.innerHTML = rows(data.asks.slice().reverse(), 'down');
       bidsBody.innerHTML = rows(data.bids, 'up');
 
       var bestAsk = data.asks[0] && data.asks[0][0];
       var bestBid = data.bids[0] && data.bids[0][0];
       if (bestAsk && bestBid) {
-        // У ликвидных пар спред — сотые доли процента, и три знака
-        // округляли его в ноль. Показываем и абсолютную величину.
+        // Liquid pairs have spreads of hundredths of a percent, and three decimals
+        // rounded it to zero. Show the absolute value as well.
         var spread = (bestAsk - bestBid) / bestBid * 100;
         spreadCell.textContent = 'спред ' + fmt(bestAsk - bestBid, digits) +
           ' (' + spread.toFixed(4) + '%)';
@@ -392,8 +392,8 @@
           bookState.textContent = tapeState.textContent = 'нужен повторный вход';
           return;
         }
-        // Отступ удваивается до полуминуты: если биржа или сеть лежат,
-        // бессмысленно долбить переподключением каждую секунду.
+        // The delay doubles up to half a minute: if the exchange or network is down,
+        // there is no point in reconnecting every second.
         setTimeout(connect, reconnectDelay);
         reconnectDelay = Math.min(reconnectDelay * 2, 30000);
       };

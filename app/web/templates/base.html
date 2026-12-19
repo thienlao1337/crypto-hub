@@ -42,9 +42,9 @@
       var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', next);
 
-      // Вошедшему запоминаем выбор на сервере: тема должна ехать за
-      // аккаунтом, а не оставаться в одном браузере. Гостю на странице
-      // входа сохранять некуда, кроме местной памяти.
+      // For a logged-in user the choice is saved on the server: the theme should
+      // follow the account, not stay in one browser. A guest on the login
+      // page has nowhere to store it except local storage.
       var csrf = {{ (csrf_token | tojson) if current_user else 'null' }};
       if (csrf) {
         fetch('/settings/theme', {
@@ -60,8 +60,8 @@
         }
       }
 
-      // Виджеты, которые рисуют себя сами (графики), читают цвета один раз
-      // при создании — им нужно сказать, что палитра сменилась.
+      // Widgets that draw themselves (charts) read the colours once
+      // when created, so they must be told that the palette changed.
       document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
     }
   </script>

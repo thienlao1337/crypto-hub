@@ -111,8 +111,8 @@
 
 {% macro alert_fields_script() %}
 <script>
-  // Показываем только те поля, которые нужны выбранному условию:
-  // иначе форма выглядит как анкета, где половина граф лишняя.
+  // Show only the fields the selected condition needs,
+  // otherwise the form looks like a survey where half the boxes don't apply.
   (function () {
     var type = document.getElementById('type_code');
     var fields = document.querySelectorAll('#alert-form .field[data-for]');

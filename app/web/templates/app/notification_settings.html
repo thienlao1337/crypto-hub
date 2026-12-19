@@ -110,9 +110,9 @@
 {% block scripts %}
 {% if push_enabled %}
 <script>
-  // Подписка на веб-пуш. Разрешение спрашиваем только по кнопке:
-  // всплывающий запрос при заходе на страницу браузеры показывают
-  // неохотно, а пользователи почти всегда отклоняют.
+  // Web push subscription. Permission is requested only on a button click:
+  // browsers are reluctant to show a prompt on page load, and users
+  // almost always decline it.
   (function () {
     var status = document.getElementById('push-status');
     var button = document.getElementById('push-enable');
@@ -130,8 +130,8 @@
     }
 
     function urlBase64ToUint8Array(base64) {
-      // Ключ приходит в base64url без выравнивания — subscribe() ждёт
-      // байты, поэтому переводим вручную.
+      // The key arrives as unpadded base64url, but subscribe() expects
+      // bytes, so we convert it by hand.
       var padded = (base64 + '='.repeat((4 - base64.length % 4) % 4))
         .replace(/-/g, '+').replace(/_/g, '/');
       var raw = window.atob(padded);
@@ -216,8 +216,8 @@
         try {
           await post('/push/unsubscribe', { endpoint: item.dataset.endpoint });
           var subscription = await currentSubscription();
-          // Отписываем и сам браузер, иначе он продолжит считать себя
-          // подписанным и кнопка «включить» не появится.
+          // Unsubscribe the browser too, otherwise it keeps thinking it is
+          // subscribed and the "enable" button never comes back.
           if (subscription && subscription.endpoint === item.dataset.endpoint) {
             await subscription.unsubscribe();
           }

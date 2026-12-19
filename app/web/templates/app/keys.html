@@ -149,8 +149,8 @@
 
 {% block scripts %}
 <script>
-  // Галочку testnet показываем только тем биржам, у которых песочница
-  // есть: предложить её и получить отказ — худший порядок действий.
+  // Show the testnet checkbox only for exchanges that have a sandbox:
+  // offering it and then rejecting it is the worst order of events.
   (function () {
     var select = document.getElementById('exchange_code');
     var row = document.getElementById('testnet-row');
