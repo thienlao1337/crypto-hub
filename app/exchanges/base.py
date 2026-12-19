@@ -7,7 +7,7 @@ makes them testable: tests plug in a fake adapter instead of hitting the network
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Protocol
+from typing import Protocol, Self
 
 SIDE_BUY = "buy"
 SIDE_SELL = "sell"
@@ -154,6 +154,11 @@ class ExchangeAdapter(Protocol):
     ) -> OrderResult: ...
 
     async def close(self) -> None: ...
+
+    # Adapters are used as `async with factory(...) as adapter:`.
+    async def __aenter__(self) -> Self: ...
+
+    async def __aexit__(self, *exc_info: object) -> None: ...
 
 
 def to_decimal(value) -> Decimal | None:
