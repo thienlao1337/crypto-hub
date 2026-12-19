@@ -18,6 +18,9 @@ from typing import Any
 
 import ccxt.pro as ccxtpro
 
+from app.config import get_settings
+from app.exchanges.demo import DemoStreamClient
+
 logger = logging.getLogger(__name__)
 
 CHANNEL_ORDER_BOOK = "orderbook"
@@ -157,8 +160,11 @@ class MarketStreamHub:
         async with self._lock:
             client = self._clients.get(exchange_code)
             if client is None:
-                factory = getattr(ccxtpro, exchange_code)
-                client = factory({"enableRateLimit": True, "options": {"defaultType": "spot"}})
+                if get_settings().demo_mode:
+                    client = DemoStreamClient(exchange_code)
+                else:
+                    factory = getattr(ccxtpro, exchange_code)
+                    client = factory({"enableRateLimit": True, "options": {"defaultType": "spot"}})
                 self._clients[exchange_code] = client
             return client
 

@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session, session_scope
-from app.exchanges.ccxt_client import CcxtAdapter
+from app.exchanges.factory import public_adapter
 from app.exchanges.ws_hub import CHANNEL_ORDER_BOOK, CHANNEL_TRADES, hub
 from app.models import Exchange, Market, MarketTicker, User
 from app.models.market import MARKET_TYPE_SPOT
@@ -108,7 +108,7 @@ async def candles_api(
         session,
         market,
         selected,
-        adapter_factory=lambda: CcxtAdapter(exchange.code),
+        adapter_factory=lambda: public_adapter(exchange.code),
         limit=limit,
     )
     await session.commit()

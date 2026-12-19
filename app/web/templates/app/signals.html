@@ -53,7 +53,7 @@
     </p>
   {% else %}
     <div class="signal-list">
-      {% for signal, symbol, timeframe_code in rows %}
+      {% for signal, symbol, exchange_code, timeframe_code in rows %}
       <article class="signal {{ signal.direction }}">
         <div class="signal-head">
           {# Green and red are only for price direction; a neutral
@@ -66,6 +66,7 @@
             <span class="signal-badge neutral">воздержаться</span>
           {% endif %}
           <strong>{{ symbol }}</strong>
+          <span class="dim">{{ exchange_code }}</span>
           <span class="dim">{{ timeframe_code }}</span>
           <span class="num dim">{{ signal.price|amount }}</span>
           <span class="dim signal-time">{{ signal.created_at|moment }}</span>

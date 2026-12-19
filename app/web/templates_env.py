@@ -2,6 +2,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
+
+from app.config import get_settings
 from jinja2 import pass_context
 from starlette.requests import Request
 
@@ -168,7 +170,11 @@ def _flash_messages(request: Request) -> dict:
     Hooked up as a context processor so that every router doesn't have to pass them into
     the context by hand and forget to.
     """
-    return {"flashes": flash.pop_flashes(request), "static_version": STATIC_VERSION}
+    return {
+        "flashes": flash.pop_flashes(request),
+        "static_version": STATIC_VERSION,
+        "demo_mode": get_settings().demo_mode,
+    }
 
 
 templates = Jinja2Templates(

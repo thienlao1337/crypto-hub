@@ -14,9 +14,35 @@ The user interface is in Russian; code, comments and documentation are in Englis
 
 > **How this was built:** developed with Claude Code as a coding agent; the architecture, the review of every change and the tests are my responsibility.
 
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Try the demo
+
+One command, no exchange keys, no `.env`:
+
+```bash
+docker compose -f docker-compose.demo.yml up --build
+```
+
+Open http://localhost:8000 and log in as `demo@example.com` / `demo-pass-1234`.
+
+In demo mode (`DEMO_MODE=true`) the exchanges, CoinGecko and the Fear & Greed index are
+replaced by a simulation in [`app/exchanges/demo.py`](app/exchanges/demo.py): deterministic
+prices, two exchange accounts with a trade history, a live order book and trade feed. Everything
+else is the production code path. The seed script (`python -m app.demo_seed`) runs the regular
+worker jobs once and backfills a month of portfolio history, market metrics and replayed signals,
+then the worker keeps it all moving. Remove it with
+`docker compose -f docker-compose.demo.yml down -v`.
+
+| Portfolio | Market |
+|---|---|
+| ![Portfolio](docs/screenshots/portfolio.png) | ![Market](docs/screenshots/market.png) |
+| **Signals with measured accuracy** | **Phone** |
+| ![Signals](docs/screenshots/signals.png) | <img src="docs/screenshots/phone-portfolio.png" width="260" alt="Portfolio on a phone"> |
+
 ## Status
 
-Built and covered by **429 tests that run against a real PostgreSQL** in CI: database schema and
+Built and covered by **600 tests that run against a real PostgreSQL** in CI: database schema and
 migrations, login with two-factor authentication, invite-only registration, Bybit and Binance key
 management, balance and trade sync, a portfolio screen (valuation, allocation, value chart, open
 positions, unrealized PnL), a market section (candlestick chart, indicators, real-time order book and
@@ -433,7 +459,9 @@ app/
   config.py            settings from the environment
   db.py                SQLAlchemy engine and sessions
   models/              ORM models by domain
-  exchanges/           Bybit and Binance adapters on top of ccxt, WS multiplexer
+  exchanges/           Bybit and Binance adapters on top of ccxt, WS multiplexer,
+                       factory.py picks real or simulated (demo.py) exchanges
+  demo_seed.py         sample data for demo mode
   providers/           CoinGecko, Fear & Greed index
   services/            business logic shared by the web panel and the bot
   web/                 web panel: routers, templates, static files

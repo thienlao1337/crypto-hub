@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exchanges.base import ExchangeAdapter, KeyCheck
-from app.exchanges.ccxt_client import CcxtAdapter
+from app.exchanges.factory import keyed_adapter
 from app.models import Exchange, ExchangeAccount, User
 from app.models.exchange import (
     KEY_STATUS_ERROR,
@@ -49,12 +49,7 @@ def default_adapter_factory(
     api_secret: str,
     testnet: bool,
 ) -> ExchangeAdapter:
-    return CcxtAdapter(
-        exchange_code,
-        api_key=api_key,
-        api_secret=api_secret,
-        testnet=testnet,
-    )
+    return keyed_adapter(exchange_code, api_key, api_secret, testnet)
 
 
 # --- Reading ---

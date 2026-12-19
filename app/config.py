@@ -101,6 +101,12 @@ class Settings(BaseSettings):
     # mode and is switched to live by a separate action.
     autotrade_enabled: bool = False
 
+    # --- Demo mode ---
+    # Replaces the exchanges, CoinGecko and the Fear & Greed source with a
+    # simulation (app/exchanges/demo.py). Everything else runs unchanged, so the
+    # panel can be tried without keys or network. Never enable in production.
+    demo_mode: bool = False
+
     @property
     def database_url(self) -> str:
         return (

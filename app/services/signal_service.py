@@ -15,7 +15,7 @@ from decimal import Decimal
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Candle, Market, Signal, SignalOutcome, SignalRule, Timeframe
+from app.models import Candle, Exchange, Market, Signal, SignalOutcome, SignalRule, Timeframe
 from app.models.signal import DIRECTION_BUY, DIRECTION_NEUTRAL, DIRECTION_SELL
 from app.services import candle_service, indicators
 
@@ -170,11 +170,16 @@ async def recent_signals(
     *,
     user_id: int | None = None,
     limit: int = 50,
-) -> list[tuple[Signal, str, str]]:
-    """Latest signals together with pair and timeframe."""
+) -> list[tuple[Signal, str, str, str]]:
+    """Latest signals with pair, exchange and timeframe.
+
+    The exchange matters: the same pair on two exchanges gives two signals, and without
+    it the feed looks like it repeats itself.
+    """
     query = (
-        select(Signal, Market.symbol, Timeframe.code)
+        select(Signal, Market.symbol, Exchange.code, Timeframe.code)
         .join(Market, Market.id == Signal.market_id)
+        .join(Exchange, Exchange.id == Market.exchange_id)
         .join(Timeframe, Timeframe.id == Signal.timeframe_id)
         .join(SignalRule, SignalRule.id == Signal.rule_id)
         .order_by(Signal.created_at.desc())
@@ -187,7 +192,7 @@ async def recent_signals(
         )
 
     result = await session.execute(query)
-    return [(signal, symbol, code) for signal, symbol, code in result]
+    return [tuple(row) for row in result]
 
 
 # --- Scoring whether a signal "played out" ---

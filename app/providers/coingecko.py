@@ -35,6 +35,10 @@ def _headers() -> dict[str, str]:
 
 async def fetch_global() -> GlobalMarket | None:
     """Market cap and dominance. None - the source is unavailable."""
+    if get_settings().demo_mode:
+        from app.exchanges.demo import global_market_figures
+
+        return GlobalMarket(**global_market_figures())
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT) as client:
             response = await client.get(f"{BASE_URL}/global", headers=_headers())

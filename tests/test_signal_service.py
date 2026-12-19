@@ -214,8 +214,9 @@ async def test_recent_signals_include_pair_and_timeframe(session, rule_setup):
     rows = await signal_service.recent_signals(session)
 
     assert len(rows) == 1
-    _signal, symbol, timeframe_code = rows[0]
+    _signal, symbol, exchange_code, timeframe_code = rows[0]
     assert symbol == "BTC/USDT"
+    assert exchange_code == "bybit"
     assert timeframe_code == "1h"
 
 

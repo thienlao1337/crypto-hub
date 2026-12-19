@@ -147,10 +147,10 @@ async def signals(message: Message, session: AsyncSession, user: User | None) ->
         return
 
     lines = ["<b>Свежие сигналы</b>"]
-    for signal, symbol, timeframe_code in rows:
+    for signal, symbol, exchange_code, timeframe_code in rows:
         word = formatting.direction_word(signal.direction)
         lines.append(
-            f"\n<b>{symbol}</b> {timeframe_code} — {word} по "
+            f"\n<b>{symbol}</b> {exchange_code} {timeframe_code} — {word} по "
             f"<code>{formatting.number(signal.price)}</code>\n"
             f"<i>{signal.reason}</i>\n"
             f"{formatting.moment(signal.created_at, user)}"

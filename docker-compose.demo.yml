@@ -1,0 +1,73 @@
+# Try the panel without exchange keys or a .env file:
+#
+#   docker compose -f docker-compose.demo.yml up --build
+#
+# then open http://localhost:8000 and log in as demo@example.com / demo-pass-1234.
+#
+# The exchanges, CoinGecko and the Fear & Greed index are simulated (DEMO_MODE), every
+# other part is the real code: the worker syncs balances and candles, evaluates signals
+# and alerts, the web panel streams the order book. The secrets below are public on
+# purpose and only fit a local demo; the port is bound to 127.0.0.1 for that reason.
+# Remove everything with: docker compose -f docker-compose.demo.yml down -v
+
+name: crypto-hub-demo
+
+x-demo-env: &demo-env
+  DEMO_MODE: "true"
+  POSTGRES_HOST: db
+  POSTGRES_USER: cryptohub
+  POSTGRES_PASSWORD: cryptohub-demo
+  POSTGRES_DB: cryptohub
+  SESSION_SECRET: demo-only-session-secret-do-not-reuse-anywhere
+  SESSION_SECURE_COOKIE: "false"
+  PUBLIC_URL: http://localhost:8000
+  ENCRYPTION_KEY: Y-gnu-cHCaAlbWwMrp--ogj4uu8VAaP5vSDJkauLJQw=
+  SEED_OWNER_EMAIL: demo@example.com
+  SEED_OWNER_PASSWORD: demo-pass-1234
+  AUTOTRADE_ENABLED: "false"
+  P2P_ENABLED: "false"
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cryptohub
+      POSTGRES_PASSWORD: cryptohub-demo
+      POSTGRES_DB: cryptohub
+    volumes:
+      - demo_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cryptohub -d cryptohub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seed:
+    build: .
+    # Migrations first, then a month of sample history. Safe to rerun.
+    command: sh -c "alembic upgrade head && python -m app.demo_seed"
+    environment: *demo-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: .
+    command: uvicorn app.web.main:app --host 0.0.0.0 --port 8000
+    environment: *demo-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  worker:
+    build: .
+    command: python -m app.worker.main
+    environment: *demo-env
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  demo_data:

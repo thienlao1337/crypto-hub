@@ -89,6 +89,15 @@ async def session(engine) -> AsyncSession:
 
 
 @pytest.fixture(autouse=True)
+def real_exchanges(monkeypatch):
+    """Tests run against the real code paths even if a local .env enables demo mode.
+
+    Tests that need demo mode switch it on themselves.
+    """
+    monkeypatch.setattr(get_settings(), "demo_mode", False, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def encryption_key(monkeypatch):
     """A separate encryption key for every test.
 

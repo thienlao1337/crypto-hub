@@ -35,6 +35,11 @@
 </header>
 
 <main class="container">
+  {% if demo_mode %}
+  <div class="demo-banner" role="note">
+    Демо-режим: биржа смоделирована, курсы и балансы не настоящие. Ордера никуда не отправляются.
+  </div>
+  {% endif %}
   {% include "_flashes.html" %}
   {% block app_content %}{% endblock %}
 </main>

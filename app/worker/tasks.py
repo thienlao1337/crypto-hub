@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from app.config import get_settings
 from app.db import session_scope
-from app.exchanges.ccxt_client import CcxtAdapter
+from app.exchanges.factory import public_adapter
 from app.models import (
     Alert,
     P2PAd,
@@ -62,7 +62,7 @@ async def refresh_markets() -> None:
         try:
             async with session_scope() as session:
                 exchange = await _exchange_by_code(session, code)
-                async with CcxtAdapter(code) as adapter:
+                async with public_adapter(code) as adapter:
                     count = await market_service.sync_markets(
                         session, exchange, adapter, only_quotes=QUOTE_FILTER
                     )
@@ -78,7 +78,7 @@ async def refresh_tickers() -> None:
         try:
             async with session_scope() as session:
                 exchange = await _exchange_by_code(session, code)
-                async with CcxtAdapter(code) as adapter:
+                async with public_adapter(code) as adapter:
                     count = await market_service.update_tickers(session, exchange, adapter)
                 await session.commit()
             logger.debug("Quotes for %s updated: %s", code, count)
@@ -380,7 +380,7 @@ async def poll_candles() -> None:
                     continue
 
                 exchange = await session.get(Exchange, market.exchange_id)
-                async with CcxtAdapter(exchange.code) as adapter:
+                async with public_adapter(exchange.code) as adapter:
                     await candle_service.sync_candles(session, market, timeframe, adapter)
                 await session.commit()
         except Exception:
