@@ -249,9 +249,44 @@ async def test_second_factor_accepts_totp_and_recovery_code(session):
     )
     await session.commit()
 
-    assert await user_service.verify_second_factor(session, user, pyotp.TOTP(secret).now())
+    # The setup code was just used; the next 30-second code is accepted (clock drift window).
+    assert await user_service.verify_second_factor(session, user, _next_code(secret))
     assert await user_service.verify_second_factor(session, user, codes[0])
     await session.commit()
+
+
+async def test_totp_code_cannot_be_used_twice(session):
+    """RFC 6238 5.2: a code seen over a shoulder or via a phishing proxy must not log in again."""
+    user = await user_service.create_user(session, email="a@b.com", password=PASSWORD)
+    secret, _ = user_service.begin_totp_setup(user)
+    await user_service.confirm_totp(session, user, secret=secret, code=pyotp.TOTP(secret).now())
+    await session.commit()
+
+    # The code that enabled 2FA can't log in.
+    assert not await user_service.verify_second_factor(session, user, pyotp.TOTP(secret).now())
+
+    code = _next_code(secret)
+    assert await user_service.verify_second_factor(session, user, code)
+    await session.commit()
+    assert not await user_service.verify_second_factor(session, user, code)
+    # An older code from the drift window is refused too.
+    assert not await user_service.verify_second_factor(session, user, _code_at(secret, -30))
+
+
+async def test_disabling_2fa_forgets_the_last_code(session):
+    user = await user_service.create_user(session, email="a@b.com", password=PASSWORD)
+    secret, _ = user_service.begin_totp_setup(user)
+    await user_service.confirm_totp(session, user, secret=secret, code=pyotp.TOTP(secret).now())
+    await user_service.disable_totp(session, user, password=PASSWORD)
+    assert user.totp_last_step is None
+
+
+def _code_at(secret: str, offset_seconds: int) -> str:
+    return pyotp.TOTP(secret).at(datetime.now(timezone.utc) + timedelta(seconds=offset_seconds))
+
+
+def _next_code(secret: str) -> str:
+    return _code_at(secret, 30)
 
 
 async def test_recovery_code_works_only_once(session):

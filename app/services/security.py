@@ -8,6 +8,7 @@ import base64
 import hashlib
 import hmac
 import secrets
+from datetime import datetime, timezone
 from functools import lru_cache
 
 import bcrypt
@@ -102,18 +103,27 @@ def totp_provisioning_uri(secret: str, email: str, issuer: str) -> str:
     return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name=issuer)
 
 
-def verify_totp(secret: str, code: str) -> bool:
-    """Verify a one-time code.
+def totp_step(secret: str, code: str) -> int | None:
+    """The time step (30-second window number) a valid code belongs to, otherwise None.
 
-    valid_window=1 tolerates a clock drift of one step (±30 seconds) - without it users
-    whose phone clock is off won't be able to log in.
+    One step either side tolerates a clock drift of ±30 seconds - without it users whose
+    phone clock is off won't be able to log in. The step lets the caller refuse a code
+    that was already used (RFC 6238, section 5.2).
     """
-    if not code or not code.strip():
-        return False
-    try:
-        return pyotp.TOTP(secret).verify(code.strip().replace(" ", ""), valid_window=1)
-    except (ValueError, TypeError):
-        return False
+    code = (code or "").strip().replace(" ", "")
+    if not code.isdigit():
+        return None
+    totp = pyotp.TOTP(secret)
+    now = totp.timecode(datetime.now(timezone.utc))
+    for step in (now - 1, now, now + 1):
+        if hmac.compare_digest(totp.generate_otp(step), code):
+            return step
+    return None
+
+
+def verify_totp(secret: str, code: str) -> bool:
+    """Verify a one-time code, ignoring reuse (for confirming 2FA setup)."""
+    return totp_step(secret, code) is not None
 
 
 # --- One-time codes and tokens ---

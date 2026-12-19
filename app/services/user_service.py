@@ -318,6 +318,7 @@ async def confirm_totp(
 
     user.totp_secret_enc = security.encrypt_secret(secret)
     user.totp_enabled = True
+    user.totp_last_step = security.totp_step(secret, code)  # the setup code can't log in again
 
     codes = await _reset_recovery_codes(session, user)
     await audit_service.log_action(
@@ -337,6 +338,7 @@ async def disable_totp(session: AsyncSession, user: User, *, password: str) -> N
 
     user.totp_enabled = False
     user.totp_secret_enc = None
+    user.totp_last_step = None
     await _delete_recovery_codes(session, user)
     await audit_service.log_action(
         session,
@@ -356,7 +358,13 @@ async def verify_second_factor(session: AsyncSession, user: User, code: str) -> 
         return True
 
     secret = security.decrypt_secret(user.totp_secret_enc)
-    if security.verify_totp(secret, code):
+    step = security.totp_step(secret, code)
+    if step is not None:
+        # A code is accepted once: reuse within its validity window is refused.
+        if user.totp_last_step is not None and step <= user.totp_last_step:
+            return False
+        user.totp_last_step = step
+        await session.flush()
         return True
 
     return await _consume_recovery_code(session, user, code)

@@ -6,6 +6,7 @@ accessed after session.rollback() - the page failed with MissingGreenlet and the
 saw "Something went wrong".
 """
 
+import time
 from decimal import Decimal
 
 import httpx
@@ -568,9 +569,12 @@ async def test_correct_code_completes_login(logged_in, with_totp):
     )
 
     form = await logged_in.get("/login/2fa")
+    # The current code already enabled 2FA in the fixture; codes are single-use, so log in
+    # with the next one (accepted within the clock-drift window).
+    next_code = pyotp.TOTP(with_totp).at(time.time() + 30)
     response = await logged_in.post(
         "/login/2fa",
-        data={"code": pyotp.TOTP(with_totp).now(), "csrf_token": _csrf(form.text)},
+        data={"code": next_code, "csrf_token": _csrf(form.text)},
     )
 
     assert response.status_code == 303

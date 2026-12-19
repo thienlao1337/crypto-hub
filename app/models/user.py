@@ -35,6 +35,9 @@ class User(Base):
     # The TOTP secret is encrypted with the same key as exchange API keys.
     totp_secret_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
     totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Time step of the last accepted code: a code is valid ~90 s, and without this a code
+    # seen over someone's shoulder or through a phishing proxy works a second time.
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
 
     # --- Telegram linking ---
     # The code is single-use: generated on the web, sent to the bot, then

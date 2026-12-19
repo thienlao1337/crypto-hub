@@ -301,7 +301,9 @@ auto-trading and is enabled as a separate, deliberate step.
 Two-factor authentication is enabled in the Security section. It turns on only after a
 code from the authenticator app has been confirmed - so you can't lock yourself out by
 scanning the QR code wrong. Ten single-use recovery codes are issued along with it; only
-their hashes stay in the database, so they're shown exactly once.
+their hashes stay in the database, so they're shown exactly once. Every authenticator code
+works once: a code seen over someone's shoulder or captured by a phishing page can't log in
+a second time within its 30-second window.
 
 Password and 2FA-code guessing is limited: after ten failures in a row (both steps share
 one counter) the address is temporarily locked. The count starts from the last successful login, so old typos don't accumulate
