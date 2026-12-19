@@ -303,8 +303,8 @@ code from the authenticator app has been confirmed - so you can't lock yourself 
 scanning the QR code wrong. Ten single-use recovery codes are issued along with it; only
 their hashes stay in the database, so they're shown exactly once.
 
-Password guessing is limited: after ten failures in a row the address is temporarily
-locked. The count starts from the last successful login, so old typos don't accumulate
+Password and 2FA-code guessing is limited: after ten failures in a row (both steps share
+one counter) the address is temporarily locked. The count starts from the last successful login, so old typos don't accumulate
 and one day lock out the account owner.
 
 Every response carries security headers (`app/web/security_headers.py`): the panel can't
