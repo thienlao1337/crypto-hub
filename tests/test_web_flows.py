@@ -97,6 +97,21 @@ async def test_anonymous_is_sent_to_login(client):
     assert response.headers["location"] == "/login"
 
 
+async def test_unknown_page_renders_the_panel_404(client):
+    response = await client.get("/no-such-page", headers={"accept": "text/html"})
+
+    assert response.status_code == 404
+    assert "Страница не найдена" in response.text
+
+
+async def test_unknown_url_without_html_stays_json(client):
+    """Scripts and fetch() calls keep the plain JSON error they can parse."""
+    response = await client.get("/no-such-page", headers={"accept": "application/json"})
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
 async def test_form_without_csrf_is_rejected(logged_in):
     response = await logged_in.post(
         "/settings/keys",
@@ -581,6 +596,50 @@ async def test_wrong_code_keeps_the_door_shut(logged_in, with_totp):
 
     assert response.status_code == 401
     assert (await logged_in.get("/")).status_code == 303
+
+
+async def test_second_factor_guessing_is_throttled(logged_in, with_totp):
+    """Knowing the password must not allow unlimited guesses at the 6-digit code."""
+    page = await logged_in.get("/login")
+    await logged_in.post(
+        "/login",
+        data={
+            "email": "owner@example.com",
+            "password": PASSWORD,
+            "csrf_token": _csrf(page.text),
+        },
+    )
+
+    wrong = "000000" if pyotp.TOTP(with_totp).now() != "000000" else "111111"
+    for _ in range(user_service.MAX_FAILED_ATTEMPTS):
+        form = await logged_in.get("/login/2fa")
+        response = await logged_in.post(
+            "/login/2fa", data={"code": wrong, "csrf_token": _csrf(form.text)}
+        )
+        assert response.status_code == 401
+
+    # Even the right code is refused now, and the half-finished login is dropped.
+    form = await logged_in.get("/login/2fa")
+    response = await logged_in.post(
+        "/login/2fa",
+        data={"code": pyotp.TOTP(with_totp).now(), "csrf_token": _csrf(form.text)},
+    )
+    assert response.status_code == 429
+    assert (await logged_in.get("/")).status_code == 303
+    assert (await logged_in.get("/login/2fa")).headers["location"] == "/login"
+
+    # The shared counter also locks the password step.
+    page = await logged_in.get("/login")
+    response = await logged_in.post(
+        "/login",
+        data={
+            "email": "owner@example.com",
+            "password": PASSWORD,
+            "csrf_token": _csrf(page.text),
+        },
+    )
+    assert response.status_code == 401
+    assert "15 минут" in response.text
 
 
 async def test_second_factor_page_needs_a_started_login(client, session):

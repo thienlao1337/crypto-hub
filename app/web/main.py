@@ -4,9 +4,11 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import get_settings, verify_deployment
@@ -130,6 +132,20 @@ async def handle_csrf_invalid(request: Request, exc: auth.CsrfInvalid):
         "error.html",
         {"title": "Форма устарела", "message": str(exc)},
         status_code=400,
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def handle_http_error(request: Request, exc: StarletteHTTPException):
+    """A mistyped address in the browser gets the panel's own page, not bare JSON."""
+    wants_html = "text/html" in request.headers.get("accept", "")
+    if exc.status_code != 404 or not wants_html:
+        return await http_exception_handler(request, exc)
+    return templates.TemplateResponse(
+        request,
+        "error.html",
+        {"title": "Страница не найдена", "message": "Такого адреса в панели нет."},
+        status_code=404,
     )
 
 

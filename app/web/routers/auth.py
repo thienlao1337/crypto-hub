@@ -104,6 +104,23 @@ async def second_factor_submit(
     if pending is None:
         return RedirectResponse("/login", status_code=303)
 
+    # The code is limited like the password: a stolen password must not buy unlimited
+    # guesses at a six-digit code. Failures of both steps share one counter.
+    try:
+        await user_service.check_login_throttle(session, pending.email)
+    except user_service.TooManyAttempts as exc:
+        auth.clear_session(request)
+        return templates.TemplateResponse(
+            request,
+            "auth/login.html",
+            {
+                "csrf_token": auth.issue_csrf_token(request),
+                "error": str(exc),
+                "email": pending.email,
+            },
+            status_code=429,
+        )
+
     if not await user_service.verify_second_factor(session, pending, code):
         await audit_service.log_login(
             session,
