@@ -35,6 +35,13 @@ TYPE_RSI = "rsi"
 # Timeframe used for RSI and period change in alerts.
 ALERT_TIMEFRAME = "5m"
 
+# Upper bounds for user-entered integers. Beyond them the values make no sense, and
+# unbounded ones overflow the int32 columns or timedelta and fail with a 500.
+MAX_WINDOW_MINUTES = 7 * 24 * 60
+MAX_COOLDOWN_SECONDS = 30 * 24 * 3600
+MAX_TRIGGER_LIMIT = 100_000
+RSI_PERIOD_RANGE = (2, 100)
+
 
 class AlertError(Exception):
     """An incorrectly configured alert."""
@@ -267,7 +274,7 @@ async def create_alert(
 ) -> Alert:
     alert_type = await _alert_type(session, type_code)
     validate_params(type_code, params)
-    validate_limits(trigger_limit, expires_at)
+    validate_limits(trigger_limit, expires_at, cooldown_seconds)
 
     alert = Alert(
         user_id=user.id,
@@ -311,7 +318,7 @@ async def update_alert(
     """
     alert_type = await _alert_type(session, type_code)
     validate_params(type_code, params)
-    validate_limits(trigger_limit, expires_at)
+    validate_limits(trigger_limit, expires_at, cooldown_seconds)
 
     condition_changed = (
         alert.alert_type_id != alert_type.id
@@ -347,14 +354,20 @@ async def recent_triggers(
     return list(result.scalars())
 
 
-def validate_limits(trigger_limit: int | None, expires_at: datetime | None) -> None:
+def validate_limits(
+    trigger_limit: int | None,
+    expires_at: datetime | None,
+    cooldown_seconds: int = 3600,
+) -> None:
     """Validate the alert's lifetime limits.
 
     An expiry in the past must not be accepted: the alert would silently never fire, and
     the user would look for the cause in the condition.
     """
-    if trigger_limit is not None and trigger_limit < 1:
-        raise AlertError("Количество срабатываний — целое число от 1.")
+    if trigger_limit is not None and not 1 <= trigger_limit <= MAX_TRIGGER_LIMIT:
+        raise AlertError(f"Количество срабатываний — целое число от 1 до {MAX_TRIGGER_LIMIT}.")
+    if cooldown_seconds > MAX_COOLDOWN_SECONDS:
+        raise AlertError("Пауза между срабатываниями — не больше 30 дней.")
     if expires_at is not None and _as_utc(expires_at) <= datetime.now(timezone.utc):
         raise AlertError("Срок действия уже истёк — укажите будущее время.")
 
@@ -370,14 +383,18 @@ def validate_params(type_code: str, params: dict) -> None:
         pct = _decimal(params.get("pct"))
         if pct is None or pct == 0:
             raise AlertError("Укажите изменение в процентах, отличное от нуля.")
-        window = int(params.get("window_minutes") or 0)
-        if window < 1:
-            raise AlertError("Укажите период в минутах.")
+        window = _int(params.get("window_minutes"))
+        if window is None or not 1 <= window <= MAX_WINDOW_MINUTES:
+            raise AlertError("Укажите период в минутах, не больше недели (10080).")
 
     elif type_code == TYPE_RSI:
         threshold = _decimal(params.get("threshold"))
         if threshold is None or not (0 < threshold < 100):
             raise AlertError("Порог RSI должен быть между 0 и 100.")
+        period = _int(params.get("period") or 14)
+        low, high = RSI_PERIOD_RANGE
+        if period is None or not low <= period <= high:
+            raise AlertError(f"Период RSI — целое число от {low} до {high}.")
         if (params.get("direction") or "above") not in ("above", "below"):
             raise AlertError("Направление RSI должно быть above или below.")
 
@@ -426,8 +443,17 @@ def _decimal(value) -> Decimal | None:
     if value is None or value == "":
         return None
     try:
-        return Decimal(str(value))
+        number = Decimal(str(value))
     except (InvalidOperation, ValueError):
+        return None
+    # "NaN" and "Infinity" parse as Decimals too; NaN even raises on comparison.
+    return number if number.is_finite() else None
+
+
+def _int(value) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
         return None
 
 

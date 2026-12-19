@@ -141,6 +141,10 @@ def parse_decimal(raw: str, field: str) -> Decimal:
     if not text:
         raise ToolsError(f"Заполните поле «{field}».")
     try:
-        return Decimal(text)
+        number = Decimal(text)
     except (InvalidOperation, ValueError) as exc:
         raise ToolsError(f"Поле «{field}»: нужно число.") from exc
+    # "NaN" and "Infinity" parse as Decimals too; NaN even raises on comparison.
+    if not number.is_finite():
+        raise ToolsError(f"Поле «{field}»: нужно число.")
+    return number

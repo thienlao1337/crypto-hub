@@ -226,6 +226,16 @@ def test_inactive_alert_does_not_fire():
         ("pct_change", {"pct": 5, "window_minutes": 0}),
         ("rsi", {"threshold": 150}),
         ("rsi", {"threshold": 70, "direction": "вбок"}),
+        # Decimal() accepts these words; NaN used to crash the comparison with a 500.
+        ("price_above", {"level": "NaN"}),
+        ("price_above", {"level": "Infinity"}),
+        ("pct_change", {"pct": "NaN", "window_minutes": 60}),
+        ("pct_change", {"pct": "-Infinity", "window_minutes": 60}),
+        ("rsi", {"threshold": "sNaN"}),
+        # Unbounded integers overflowed timedelta in the worker.
+        ("pct_change", {"pct": 5, "window_minutes": 10**12}),
+        ("rsi", {"threshold": 70, "period": 10**9}),
+        ("rsi", {"threshold": 70, "period": 1}),
         ("выдумка", {}),
     ],
 )
@@ -517,3 +527,17 @@ async def test_zero_trigger_limit_rejected(session, setup):
             params={"level": "79000"},
             trigger_limit=0,
         )
+
+
+@pytest.mark.parametrize(
+    ("trigger_limit", "cooldown_seconds"),
+    # Both columns are int32: larger values used to fail the INSERT with a 500.
+    [(0, 3600), (10**12, 3600), (None, 10**12 * 60)],
+)
+def test_out_of_range_limits_rejected(trigger_limit, cooldown_seconds):
+    with pytest.raises(alert_service.AlertError):
+        alert_service.validate_limits(trigger_limit, None, cooldown_seconds)
+
+
+def test_reasonable_limits_accepted():
+    alert_service.validate_limits(alert_service.MAX_TRIGGER_LIMIT, None, alert_service.MAX_COOLDOWN_SECONDS)

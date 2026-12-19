@@ -31,7 +31,7 @@ def test_parse_decimal(raw, expected):
     assert tools_service.parse_decimal(raw, "поле") == expected
 
 
-@pytest.mark.parametrize("raw", ["", "   ", "абв", "1.2.3"])
+@pytest.mark.parametrize("raw", ["", "   ", "абв", "1.2.3", "NaN", "sNaN", "Infinity", "-inf"])
 def test_parse_decimal_rejects_nonsense(raw):
     with pytest.raises(tools_service.ToolsError):
         tools_service.parse_decimal(raw, "количество")
