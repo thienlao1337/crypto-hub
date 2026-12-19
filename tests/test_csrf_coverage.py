@@ -10,7 +10,6 @@ Formally this tests discipline, not behaviour. The cost of a mistake here is act
 behalf of a logged-in user triggered by a link from another site.
 """
 
-import io
 import re
 from pathlib import Path
 
@@ -29,7 +28,7 @@ def mutating_routes() -> list[tuple[str, str, str]]:
     """All state-changing routes: (file, function name, body)."""
     found = []
     for path in sorted(ROUTERS_DIR.glob("*.py")):
-        source = io.open(path, encoding="utf-8").read()
+        source = path.read_text(encoding="utf-8")
         blocks = re.split(r"\n@router\.", source)
         for block in blocks[1:]:
             head = block.split("\n", 1)[0]
