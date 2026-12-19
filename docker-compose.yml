@@ -31,6 +31,13 @@ services:
     build: .
     restart: unless-stopped
     command: uvicorn app.web.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      # /healthz also checks the database connection. No curl in the slim image.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     env_file:
       - .env
     environment:

@@ -30,7 +30,8 @@ services:
     environment:
       DOMAIN: ${DOMAIN:?укажите DOMAIN в .env}
     depends_on:
-      - web
+      web:
+        condition: service_healthy
 
 volumes:
   caddy_data:
