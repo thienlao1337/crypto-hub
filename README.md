@@ -42,7 +42,7 @@ then the worker keeps it all moving. Remove it with
 
 ## Status
 
-Built and covered by **600 tests that run against a real PostgreSQL** in CI: database schema and
+Built and covered by **600+ tests that run against a real PostgreSQL** in CI: database schema and
 migrations, login with two-factor authentication, invite-only registration, Bybit and Binance key
 management, balance and trade sync, a portfolio screen (valuation, allocation, value chart, open
 positions, unrealized PnL), a market section (candlestick chart, indicators, real-time order book and
@@ -306,6 +306,10 @@ their hashes stay in the database, so they're shown exactly once.
 Password guessing is limited: after ten failures in a row the address is temporarily
 locked. The count starts from the last successful login, so old typos don't accumulate
 and one day lock out the account owner.
+
+Every response carries security headers (`app/web/security_headers.py`): the panel can't
+be framed by another site (clickjacking on the keys and 2FA pages), forms can't post to
+other origins, and browsers don't guess content types.
 
 Keep `ENCRYPTION_KEY` separate from database backups: with a dump but without the key,
 exchange keys can't be decrypted - that's the point. The flip side is that if

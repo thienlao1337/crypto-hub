@@ -28,6 +28,7 @@ from app.web.routers import push as push_router
 from app.web.routers import settings as settings_router
 from app.web.routers import signals as signals_router
 from app.web.routers import tools as tools_router
+from app.web.security_headers import SecurityHeadersMiddleware
 from app.web.templates_env import STATIC_DIR, templates
 
 # Uvicorn only configures its own loggers, so warnings from our modules
@@ -84,6 +85,7 @@ app.add_middleware(
     https_only=settings.session_secure_cookie,
     same_site="lax",
 )
+app.add_middleware(SecurityHeadersMiddleware)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
