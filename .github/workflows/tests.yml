@@ -50,3 +50,24 @@ jobs:
 
       - name: Compile-check the rest of the codebase
         run: python -m compileall -q app alembic
+
+  # The one-command demo from the README, exactly as a visitor runs it:
+  # build the image, start the stack, log in and check the main pages.
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the demo
+        run: docker compose -f docker-compose.demo.yml up -d --build --wait web
+
+      - name: Smoke test
+        run: scripts/smoke_demo.sh http://localhost:8000
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.demo.yml logs --no-color --tail 200
+
+      - name: Stop
+        if: always()
+        run: docker compose -f docker-compose.demo.yml down -v
