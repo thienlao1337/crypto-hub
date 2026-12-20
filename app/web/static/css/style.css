@@ -4,6 +4,9 @@
  * tire the eyes. The light theme is turned on with a toggle and lives in
  * [data-theme="light"].
  *
+ * Palette, shapes and type follow the KeyVault 2FA Android app (Material 3,
+ * primary #2B5EA7 / #ACC7FF in dark), so the projects read as one family.
+ *
  * Green and red are reserved exclusively for price rises and falls.
  * Nothing else - no buttons, no statuses, no form errors - uses these
  * colors, otherwise the interface starts lying about the sign of PnL.
@@ -13,25 +16,28 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --bg: #0b0e14;
-  --surface: #151922;
-  --surface-2: #1c212c;
-  --surface-3: #242a38;
-  --border: #242a38;
-  --border-strong: #333b4d;
+  --bg: #101418;
+  --surface: #191c20;
+  --surface-2: #1d2024;
+  --surface-3: #272a2f;
+  --border: #2e3136;
+  --border-strong: #44474e;
 
   /* Text */
-  --text: #e6eaf2;
-  --text-muted: #8b93a7;
-  --text-dim: #838ca0;
+  --text: #e1e2e8;
+  --text-muted: #c4c6cf;
+  --text-dim: #a9acb5;
 
-  /* Accent */
-  --accent: #7c5cff;
-  --accent-2: #22d3ee;
-  --accent-hover: #8f74ff;
-  --accent-grad: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
-  --accent-soft: rgba(124, 92, 255, 0.14);
-  --accent-ring: rgba(124, 92, 255, 0.35);
+  /* Accent (Material 3 primary, tonal container for chips and selections) */
+  --accent: #acc7ff;
+  --on-accent: #002f65;
+  --accent-container: #0f2d52;
+  --on-accent-container: #d7e3ff;
+  --accent-2: #dabde2;
+  --accent-hover: #c2d5ff;
+  --accent-grad: var(--accent);
+  --accent-soft: rgba(172, 199, 255, 0.12);
+  --accent-ring: rgba(172, 199, 255, 0.4);
 
   /* Price direction - for this only */
   --up: #26d086;
@@ -47,38 +53,41 @@
 
   /* Fill under the chart line: the chart is drawn on canvas and reads
      colors from here, so they're declared as tokens rather than in the script. */
-  --chart-area-top: rgba(124, 92, 255, 0.28);
-  --chart-area-bottom: rgba(124, 92, 255, 0.02);
+  --chart-area-top: rgba(172, 199, 255, 0.26);
+  --chart-area-bottom: rgba(172, 199, 255, 0.02);
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-lg: 18px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 28px;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Roboto Mono", "SF Mono", Consolas, monospace;
+  --font: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Consolas, monospace;
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f4f6fa;
-  --surface: #ffffff;
-  --surface-2: #f0f2f7;
-  --surface-3: #e4e8f0;
-  --border: #e2e6ee;
-  --border-strong: #cdd4e0;
+  --bg: #f9f9ff;
+  --surface: #f3f3fa;
+  --surface-2: #ffffff;
+  --surface-3: #e7e8ee;
+  --border: #dfe2eb;
+  --border-strong: #c4c6cf;
 
-  --text: #131722;
-  --text-muted: #5b6478;
-  --text-dim: #656d81;
+  --text: #191c20;
+  --text-muted: #44474e;
+  --text-dim: #5b5e66;
 
-  --accent: #6544e8;
-  --accent-hover: #563ad0;
-  --accent-soft: rgba(101, 68, 232, 0.1);
-  --accent-ring: rgba(101, 68, 232, 0.28);
+  --accent: #2b5ea7;
+  --on-accent: #ffffff;
+  --accent-container: #d7e3ff;
+  --on-accent-container: #001b3e;
+  --accent-hover: #24518f;
+  --accent-soft: rgba(43, 94, 167, 0.1);
+  --accent-ring: rgba(43, 94, 167, 0.3);
 
-  --accent-2: #0e7490;
+  --accent-2: #6e5676;
 
   /* Darker than in the dark theme: these are also used as text colours and
      must keep 4.5:1 contrast on white and on the soft tints below. */
@@ -90,8 +99,8 @@
   --warn: #8f5400;
   --warn-soft: rgba(143, 84, 0, 0.12);
 
-  --chart-area-top: rgba(101, 68, 232, 0.22);
-  --chart-area-bottom: rgba(101, 68, 232, 0.02);
+  --chart-area-top: rgba(43, 94, 167, 0.2);
+  --chart-area-bottom: rgba(43, 94, 167, 0.02);
 
   --shadow: 0 6px 20px rgba(19, 23, 34, 0.08);
 }
@@ -203,9 +212,12 @@ p {
 .brand-mark {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: var(--accent-grad);
+  border-radius: 12px;
+  background: var(--accent-container);
   flex: none;
+  color: var(--on-accent-container);
+  display: grid;
+  place-items: center;
 }
 
 .brand-name {
@@ -236,9 +248,9 @@ input[type="number"],
 select,
 textarea {
   width: 100%;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  padding: 12px 14px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: inherit;
@@ -272,11 +284,12 @@ input::placeholder {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
+  padding: 10px 22px;
+  min-height: 40px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--surface-3);
-  color: var(--text);
+  border-radius: 999px;
+  background: var(--accent-container);
+  color: var(--on-accent-container);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -293,15 +306,15 @@ input::placeholder {
 }
 
 .btn-primary {
-  background: var(--accent-grad);
-  color: #fff;
-  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
 }
 
 .btn-ghost {
   background: transparent;
   border-color: var(--border-strong);
-  color: var(--text-muted);
+  color: var(--accent);
 }
 
 .btn-block {
@@ -468,9 +481,9 @@ input::placeholder {
 }
 
 .topnav a {
-  padding: 6px 12px;
+  padding: 6px 14px;
   white-space: nowrap;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
@@ -550,7 +563,7 @@ input::placeholder {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   padding: 20px;
 }
@@ -689,16 +702,17 @@ input::placeholder {
 
 .segmented {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .segmented a {
-  padding: 4px 12px;
-  border-radius: 6px;
+  padding: 6px 14px;
+  border-radius: 0;
   color: var(--text-muted);
   font-size: 0.85rem;
 }
@@ -708,9 +722,14 @@ input::placeholder {
   text-decoration: none;
 }
 
+.segmented a + a {
+  border-left: 1px solid var(--border-strong);
+}
+
 .segmented a.active {
-  background: var(--accent-soft);
-  color: var(--text);
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+  font-weight: 500;
 }
 
 .chart {
@@ -726,14 +745,14 @@ input::placeholder {
  */
 
 :root {
-  --cat-0: #7c5cff;
-  --cat-1: #22d3ee;
-  --cat-2: #b06cff;
-  --cat-3: #3b82f6;
-  --cat-4: #f5a524;
-  --cat-5: #06b6d4;
-  --cat-6: #8b5cf6;
-  --cat-7: #64748b;
+  --cat-0: #4a7fd4;
+  --cat-1: #b98ad0;
+  --cat-2: #e0a100;
+  --cat-3: #3fa9c4;
+  --cat-4: #8a9bd6;
+  --cat-5: #d08a4f;
+  --cat-6: #c77dba;
+  --cat-7: #7f8ea3;
 }
 
 .donut-wrap {
@@ -950,7 +969,7 @@ input::placeholder {
   border-radius: 999px;
   /* Accent, not red: unread isn't an error or a price drop. */
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-family: var(--font-mono);
   font-size: 0.65rem;
   line-height: 16px;
