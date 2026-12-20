@@ -4,8 +4,9 @@
  * tire the eyes. The light theme is turned on with a toggle and lives in
  * [data-theme="light"].
  *
- * Palette, shapes and type follow the KeyVault 2FA Android app (Material 3,
- * primary #2B5EA7 / #ACC7FF in dark), so the projects read as one family.
+ * The look is shared with TripLedger ("dusk ledger"): soft panels without borders,
+ * compact graphite controls, Mulish, a periwinkle accent and one dusk gradient that
+ * carries the main figure of a page.
  *
  * Green and red are reserved exclusively for price rises and falls.
  * Nothing else - no buttons, no statuses, no form errors - uses these
@@ -16,78 +17,98 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --bg: #101418;
-  --surface: #191c20;
-  --surface-2: #1d2024;
-  --surface-3: #272a2f;
-  --border: #2e3136;
-  --border-strong: #44474e;
+  --bg: #1e1f23;
+  --surface: #28292e;
+  --surface-2: #2f3137;
+  --surface-3: #33353b;
+  --border: #393b42;
+  --border-strong: #4a4d55;
 
   /* Text */
-  --text: #e1e2e8;
-  --text-muted: #c4c6cf;
-  --text-dim: #a9acb5;
+  --text: #f3f3f6;
+  --text-muted: #b4b7c0;
+  --text-dim: #9c9fa9;
 
-  /* Accent (Material 3 primary, tonal container for chips and selections) */
-  --accent: #acc7ff;
-  --on-accent: #002f65;
-  --accent-container: #0f2d52;
-  --on-accent-container: #d7e3ff;
-  --accent-2: #dabde2;
-  --accent-hover: #c2d5ff;
+  /* Accent: periwinkle from the dusk skies, with a soft tint for chips */
+  --accent: #aab6ec;
+  --on-accent: #1e1f23;
+  --accent-container: #343a57;
+  --on-accent-container: #f3f3f6;
+  --accent-2: #c9b3e6;
+  --accent-hover: #bfc8f2;
   --accent-grad: var(--accent);
-  --accent-soft: rgba(172, 199, 255, 0.12);
-  --accent-ring: rgba(172, 199, 255, 0.4);
+  --accent-soft: rgba(170, 182, 236, 0.12);
+  --accent-ring: rgba(170, 182, 236, 0.4);
+
+  /* Graphite controls (primary buttons) and the chosen tab, as in TripLedger */
+  --control: #3a3c43;
+  --control-pressed: #46484f;
+  --on-control: #ffffff;
+  --selected: #f3f3f6;
+  --on-selected: #1e1f23;
+
+  /* One dusk gradient per page carries the main figure (TripLedger's sky). */
+  --sky: radial-gradient(circle at 82% 16%, rgba(255, 236, 214, 0.55) 0%, rgba(255, 236, 214, 0) 42%),
+         linear-gradient(180deg, rgba(40, 30, 86, 0.2) 0%, rgba(40, 30, 86, 0.6) 100%),
+         linear-gradient(160deg, #4a5a8e 0%, #7d8fc6 55%, #cdb9da 100%);
+  --glass: rgba(24, 25, 29, 0.55);
 
   /* Price direction - for this only */
   --up: #26d086;
-  --down: #ff4d6a;
+  --down: #ff7489;
   --up-soft: rgba(38, 208, 134, 0.12);
-  --down-soft: rgba(255, 77, 106, 0.12);
+  --down-soft: rgba(255, 116, 137, 0.12);
 
   /* Service states */
-  --warn: #f5a524;
-  --warn-soft: rgba(245, 165, 36, 0.12);
-  --danger: #ff6b6b;
-  --danger-soft: rgba(255, 107, 107, 0.1);
+  --warn: #ffb86b;
+  --warn-soft: rgba(255, 184, 107, 0.12);
+  --danger: #ff8e8e;
+  --danger-soft: rgba(255, 142, 142, 0.1);
 
   /* Fill under the chart line: the chart is drawn on canvas and reads
      colors from here, so they're declared as tokens rather than in the script. */
-  --chart-area-top: rgba(172, 199, 255, 0.26);
-  --chart-area-bottom: rgba(172, 199, 255, 0.02);
+  --chart-area-top: rgba(170, 182, 236, 0.26);
+  --chart-area-bottom: rgba(170, 182, 236, 0.02);
 
-  --radius: 16px;
-  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-xs: 10px;
   --radius-lg: 28px;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 
-  --font: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --font: Mulish, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f9f9ff;
-  --surface: #f3f3fa;
+  --bg: #e6e9f0;
+  --surface: #f8f9fb;
   --surface-2: #ffffff;
-  --surface-3: #e7e8ee;
-  --border: #dfe2eb;
-  --border-strong: #c4c6cf;
+  --surface-3: #eceef4;
+  --border: #d8dce5;
+  --border-strong: #c3c8d3;
 
-  --text: #191c20;
-  --text-muted: #44474e;
-  --text-dim: #5b5e66;
+  --text: #1c1e23;
+  --text-muted: #4e5360;
+  --text-dim: #5f6573;
 
-  --accent: #2b5ea7;
+  --accent: #4f5ea6;
   --on-accent: #ffffff;
-  --accent-container: #d7e3ff;
-  --on-accent-container: #001b3e;
-  --accent-hover: #24518f;
-  --accent-soft: rgba(43, 94, 167, 0.1);
-  --accent-ring: rgba(43, 94, 167, 0.3);
+  --accent-container: #dce1f5;
+  --on-accent-container: #1c1e23;
+  --accent-hover: #43519a;
+  --accent-soft: rgba(79, 94, 166, 0.1);
+  --accent-ring: rgba(79, 94, 166, 0.3);
 
-  --accent-2: #6e5676;
+  --accent-2: #7d5ba6;
+
+  --control: #25272c;
+  --control-pressed: #3a3c43;
+  --on-control: #ffffff;
+  --selected: #25272c;
+  --on-selected: #ffffff;
 
   /* Darker than in the dark theme: these are also used as text colours and
      must keep 4.5:1 contrast on white and on the soft tints below. */
@@ -96,11 +117,13 @@
   --up-soft: rgba(10, 125, 82, 0.1);
   --down-soft: rgba(200, 36, 59, 0.1);
 
-  --warn: #8f5400;
-  --warn-soft: rgba(143, 84, 0, 0.12);
+  --warn: #8f4e08;
+  --warn-soft: rgba(164, 90, 11, 0.12);
+  --danger: #c23c48;
+  --danger-soft: rgba(194, 60, 72, 0.1);
 
-  --chart-area-top: rgba(43, 94, 167, 0.2);
-  --chart-area-bottom: rgba(43, 94, 167, 0.02);
+  --chart-area-top: rgba(79, 94, 166, 0.2);
+  --chart-area-bottom: rgba(79, 94, 166, 0.02);
 
   --shadow: 0 6px 20px rgba(19, 23, 34, 0.08);
 }
@@ -128,9 +151,12 @@ body {
 }
 
 /* Digits must not jump when a quote updates. */
+/* Money in Mulish with tabular figures, as in TripLedger; monospace only for codes and ids. */
 .num,
 input[type="number"],
-td.num,
+td.num {
+  font-variant-numeric: tabular-nums;
+}
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -157,7 +183,7 @@ h2,
 h3 {
   margin: 0 0 0.5em;
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 h1 {
@@ -212,17 +238,17 @@ p {
 .brand-mark {
   width: 30px;
   height: 30px;
-  border-radius: 12px;
-  background: var(--accent-container);
+  border-radius: var(--radius-xs);
+  background: var(--control);
   flex: none;
-  color: var(--on-accent-container);
+  color: var(--on-control);
   display: grid;
   place-items: center;
 }
 
 .brand-name {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -237,7 +263,7 @@ label {
   display: block;
   margin-bottom: 6px;
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
@@ -249,8 +275,8 @@ select,
 textarea {
   width: 100%;
   padding: 12px 14px;
-  background: transparent;
-  border: 1px solid var(--border-strong);
+  background: var(--surface-3);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: inherit;
@@ -284,14 +310,14 @@ input::placeholder {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 22px;
+  padding: 9px 18px;
   min-height: 40px;
   border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--accent-container);
-  color: var(--on-accent-container);
+  border-radius: var(--radius-xs);
+  background: var(--surface-3);
+  color: var(--text);
   font: inherit;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   transition: filter 0.15s, background 0.15s, border-color 0.15s;
 }
@@ -306,15 +332,21 @@ input::placeholder {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 500;
+  background: var(--control);
+  color: var(--on-control);
+}
+.btn-primary:hover {
+  filter: none;
+  background: var(--control-pressed);
 }
 
 .btn-ghost {
   background: transparent;
-  border-color: var(--border-strong);
   color: var(--accent);
+}
+.btn-ghost:hover {
+  filter: none;
+  background: var(--surface-3);
 }
 
 .btn-block {
@@ -443,7 +475,7 @@ input::placeholder {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 24px;
-  background: var(--surface);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -481,11 +513,12 @@ input::placeholder {
 }
 
 .topnav a {
-  padding: 6px 14px;
+  padding: 6px 12px;
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
   color: var(--text-muted);
   font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .topnav a:hover {
@@ -522,8 +555,8 @@ input::placeholder {
   padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--border);
   color: var(--text-muted);
-  font-weight: 500;
-  font-size: 0.8rem;
+  font-weight: 700;
+  font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -569,13 +602,37 @@ input::placeholder {
 }
 
 .card h2 {
-  font-size: 0.82rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin-bottom: 10px;
 }
+
+/* The page's main figure sits on a dusk sky, in white, like a trip's balance in TripLedger. */
+.card.hero {
+  background-color: #6b7cb4;
+  background-image: var(--sky);
+  color: #ffffff;
+}
+.card.hero h2,
+.card.hero .dim,
+.card.hero a {
+  color: rgba(255, 255, 255, 0.9);
+}
+.card.hero .stat-value {
+  color: #ffffff;
+}
+.card.hero .stat-row {
+  display: inline-flex;
+  gap: 8px;
+  padding: 4px 12px;
+  margin: 0 0 10px;
+  border-radius: var(--radius-xs);
+  background: var(--glass);
+}
+.card.hero .up { color: #7fd9b0; }
+.card.hero .down { color: #ffa3ae; }
 
 .placeholder-value {
   font-size: 1.8rem;
@@ -644,8 +701,8 @@ input::placeholder {
 /* --- Metrics --- */
 
 .stat-value {
-  font-size: 2rem;
-  font-weight: 500;
+  font-size: 2.1rem;
+  font-weight: 800;
   letter-spacing: -0.03em;
   margin: 4px 0 8px;
 }
@@ -662,9 +719,9 @@ input::placeholder {
 .badge {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--surface-3);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   color: var(--text-muted);
   font-size: 0.75rem;
   white-space: nowrap;
@@ -702,19 +759,17 @@ input::placeholder {
 
 .segmented {
   display: inline-flex;
-  gap: 0;
+  gap: 4px;
   padding: 0;
   background: transparent;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  overflow: hidden;
 }
 
 .segmented a {
-  padding: 6px 14px;
-  border-radius: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
   color: var(--text-muted);
   font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .segmented a:hover {
@@ -722,14 +777,9 @@ input::placeholder {
   text-decoration: none;
 }
 
-.segmented a + a {
-  border-left: 1px solid var(--border-strong);
-}
-
 .segmented a.active {
-  background: var(--accent-container);
-  color: var(--on-accent-container);
-  font-weight: 500;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .chart {
@@ -914,7 +964,7 @@ input::placeholder {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .signal-time {
@@ -987,7 +1037,7 @@ input::placeholder {
 
 .fng-value {
   font-size: 2.2rem;
-  font-weight: 500;
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
 }
